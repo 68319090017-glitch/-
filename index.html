@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farm Cloud Control</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <style>
+        body { font-family: 'Kanit', sans-serif; text-align: center; background: #f0f2f5; padding: 20px; }
+        .card { background: white; padding: 25px; border-radius: 20px; max-width: 400px; margin: auto; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .data-box { background: #e3f2fd; padding: 15px; border-radius: 10px; margin: 15px 0; }
+        .val { font-size: 30px; font-weight: bold; color: #1565c0; }
+        .btn { width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-on { background: #2e7d32; color: white; }
+        .btn-off { background: #c62828; color: white; }
+        .btn-auto { background: #1565c0; color: white; }
+        .btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>☁️ ระบบควบคุมผ่านคลาวด์</h2>
+        <div class="data-box">
+            <div>ค่าแสง (LDR)</div>
+            <div id="ldr" class="val">รอข้อมูล...</div>
+        </div>
+        <div class="data-box">
+            <div>สถานะไฟ: <span id="statusText">...</span></div>
+        </div>
+        <button class="btn btn-on" onclick="sendControl(true)">เปิดไฟ (Manual)</button>
+        <button class="btn btn-off" onclick="sendControl(false)">ปิดไฟ (Manual)</button>
+        <button class="btn btn-auto" onclick="sendAuto()">โหมดอัตโนมัติ</button>
+    </div>
+
+    <script>
+        // *** นำค่าจาก Firebase Console > Project Settings มาวางที่นี่ ***
+        const firebaseConfig = {
+            apiKey: "Sq98T07ullZazGSrKD2zSXmM70skuH0IelyoH36s",
+            databaseURL: "https://fasai-46146-default-rtdb.firebaseio.com/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // ดึงข้อมูลจาก Firebase มาโชว์บนหน้าเว็บ
+        db.ref("data").on("value", (snapshot) => {
+            const data = snapshot.val();
+            document.getElementById("ldr").innerText = data.ldr;
+            document.getElementById("statusText").innerText = data.status;
+            document.getElementById("statusText").style.color = (data.status === "เปิด") ? "green" : "red";
+        });
+
+        // ส่งคำสั่งไปที่ Firebase เพื่อให้บอร์ดมาอ่านไปทำงาน
+        function sendControl(lightState) {
+            db.ref("data").update({
+                manual: true,
+                manualLightState: lightState
+            });
+        }
+
+        function sendAuto() {
+            db.ref("data").update({
+                manual: false
+            });
+        }
+    </script>
+</body>
+</html>
